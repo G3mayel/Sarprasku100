@@ -33,6 +33,7 @@
     // "noPropertyAccessFromIndexSignature": true,
 
     // Recommended Options
+    "baseUrl": ".",
     "strict": true,
     "jsx": "react-jsx",
     "verbatimModuleSyntax": true,
