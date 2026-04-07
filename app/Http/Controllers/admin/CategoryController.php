@@ -1,52 +1,57 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 
 class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::latest()->paginate(10);
+        $categories = Category::oldest()->get();
 
-        return Inertia::render('Admin/Configure/Category', [
+        return Inertia::render('admin/category', [
             'categories' => $categories
         ]);
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'category_name' => 'required|unique:categories,category_name',
-            'category_desc' => 'nullable'
-        ]);
-
-        Category::create($validated);
-
-        return redirect()->route('admin.configure.category');
+        try {
+            $validated = $request->validate([
+                'category_name' => 'required|unique:categories,category_name',
+                'category_desc' => 'nullable',
+            ]);
+            Category::create($validated);
+            return redirect('/admin/categories')->with('success', 'Kategori berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal menambahkan kategori: ' . $e->getMessage());
+        }
     }
 
     public function update(Request $request, $id)
     {
-        $category = Category::findOrFail($id);
-
-        $data = $request->validate([
-            'category_name' => 'required|unique:categories,category_name,' . $category->id,
-            'category_desc' => 'nullable'
-        ]);
-
-        $category->update($data);
-
-        return redirect()->route('admin.configure.category');
+        try {
+            $category = Category::findOrFail($id);
+            $data = $request->validate([
+                'category_name' => 'required|unique:categories,category_name,' . $category->id,
+                'category_desc' => 'nullable',
+            ]);
+            $category->update($data);
+            return redirect('/admin/categories', 303)->with('success', 'Kategori berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal memperbarui kategori: ' . $e->getMessage());
+        }
     }
 
     public function destroy($id)
     {
-        Category::findOrFail($id)->delete();
-
-        return redirect()->route('admin.configure.category');
+        $category = Category::findOrFail($id);
+        $category->reports()->delete(); // hapus semua laporan milik cate$category ini dulu
+        $category->delete();
+        return redirect('/admin/categories', 303);
     }
 }

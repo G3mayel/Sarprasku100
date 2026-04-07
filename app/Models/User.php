@@ -29,17 +29,17 @@ class User extends Authenticatable
         ];
     }
 
-    protected function reports()
+    public function reports()
     {
         return $this->hasMany(Report::class, 'student_id');
     }
 
-    protected function isStudent(): bool
+    public function isStudent(): bool
     {
         return $this->level === 'student';
     }
-    
-    protected function isAdmin(): bool
+
+    public function isAdmin(): bool
     {
         return $this->level === 'admin';
     }

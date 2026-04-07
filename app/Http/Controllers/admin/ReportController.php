@@ -1,51 +1,67 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
-use Inertia\Inertia;
-use App\Models\Report;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Report;
+use App\Models\ReportStatusHistory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $reports = Report::with('user', 'category', 'photos')
-            ->latest()
-            ->paginate(10);
+        // BUG FIX: Tambahkan eager load 'photo' agar hasPhoto & photoUrl bisa dipakai di frontend
+        $query = Report::with(['student', 'category', 'photo']);
 
-        return Inertia::render('Admin/Reports/Index', [
-            'reports' => $reports
+        if ($request->status) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->category_id) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        return Inertia::render('admin/report', [
+            'reports'    => $query->latest()->paginate(15),
+            'categories' => Category::all(),
+            'filters'    => $request->only(['status', 'category_id']),
+        ]);
+    }
+
+    public function show(Report $report)
+    {
+        return Inertia::render('Admin/ReportShow', [
+            'report' => $report->load([
+                'student',
+                'category',
+                'photo',
+                'statusHistory',
+            ]),
         ]);
     }
 
     public function updateStatus(Request $request, $id)
     {
-        $report = Report::findOrFail($id);
+        try {
+            $report = Report::findOrFail($id);
+            $request->validate([
+                'status' => 'required|in:pending,on_progress,completed,rejected',
+                'notes'  => 'nullable|string',
+            ]);
 
-        $request->validate([
-            'status' => 'required'
-        ]);
+            $report->update([
+                'status'      => $request->status,
+                'admin_notes' => $request->notes,
+            ]);
 
-        $report->update([
-            'status' => $request->status
-        ]);
-
-        $report->statusHistories()->create([
-            'status' => $request->status,
-            'changed_by' => auth()->id()
-        ]);
-
-        return back();
-    }
-
-    public function destroy($id)
-    {
-        $report = Report::findOrFail($id);
-
-        $report->delete();
-
-        return back();
+            return redirect('/admin/reports', 303)->with('success', 'Status laporan berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal memperbarui status: ' . $e->getMessage());
+        }
     }
 }

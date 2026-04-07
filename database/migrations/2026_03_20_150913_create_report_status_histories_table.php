@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('report_status_histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('report_id')->constrained()->cascadeOnDelete();
-            $table->enum('old_status', ['pending', 'on_progress', 'completed', 'declined'])->nullable();
-            $table->enum('new_status', ['pending', 'on_progress', 'completed', 'declined']);
+            $table->enum('old_status', ['pending', 'on_progress', 'completed', 'rejected'])->nullable();
+            $table->enum('new_status', ['pending', 'on_progress', 'completed', 'rejected']);
             $table->string('admin_notes', 255)->nullable();
             $table->timestamp('changed_at')->useCurrent();
         });

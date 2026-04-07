@@ -21,8 +21,8 @@ class AuthController
         ]);
 
         $field = preg_match('/^\d+$/', $credentials['identifier'])
-        ? 'nisn'
-        : 'username';
+            ? 'nisn'
+            : 'username';
 
         if (Auth::attempt([
             $field => $credentials['identifier'],
@@ -30,10 +30,15 @@ class AuthController
         ])) {
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            $user = Auth::user();
+            if ($user->level === 'admin') {
+                return redirect()->route('admin.dashboard')->with('success', 'Login berhasil!');
+            }
+
+            return redirect()->route('dashboard')->with('success', 'Login berhasil!');
         }
         return back()->withErrors([
-            'identifier' => 'Login gagal'
+            'identifier' => 'NISN/Username atau password salah'
         ]);
     }
 

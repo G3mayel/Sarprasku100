@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landing Page Layout</title>
+<style>
+    /* Reset and Base Styles */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+        background-color: #f8f9fa; /* Light background behind the blocks */
+        color: #333;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px; /* Space between the main blocks */
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Common Block Styles */
+    .block {
+        border-radius: 30px; /* Gives the rounded app-like feel */
+        padding: 60px 40px;
+        overflow: hidden;
+    }
+
+    h1 { font-size: 3rem; margin-bottom: 20px; text-align: center; }
+    h2 { font-size: 2rem; margin-bottom: 15px; }
+    p { font-size: 1.1rem; line-height: 1.5; margin-bottom: 15px; }
+
+    /* 1. Hero Section */
+    .hero {
+        background: linear-gradient(to bottom, #87CEEB, #d4f0ff);
+        text-align: center;
+        padding: 100px 20px;
+        color: #0d47a1;
+    }
+
+    /* 2. Intro Section */
+    .intro {
+        background-color: #ffe6d9; /* Peach */
+        text-align: center;
+    }
+
+    /* Grid Layout for Side-by-Side Blocks */
+    .grid-2-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* 3. Features Side-by-Side */
+    .feature-light {
+        background-color: #ffffff;
+        border-radius: 30px;
+        padding: 40px;
+    }
+
+    .feature-purple {
+        background-color: #e5e0ff; /* Light purple */
+        border-radius: 30px;
+        padding: 40px;
+    }
+
+    /* Pill shaped tags for the purple section */
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    .tag {
+        background-color: #d1ff99; /* Neon greenish-yellow */
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    /* 4. Secondary Features Side-by-Side */
+    .feature-blue {
+        background-color: #e0f0ff; /* Light blue */
+        border-radius: 30px;
+        padding: 40px;
+    }
+
+    .feature-green {
+        background-color: #e2eedb; /* Light green */
+        border-radius: 30px;
+        padding: 40px;
+    }
+
+    /* 5. Human Section */
+    .human {
+        background-color: #fce1e4; /* Pinkish */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* 6. Download CTA */
+    .download {
+        background-color: #ff9b54; /* Orange */
+        color: white;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* 7. FAQ Section */
+    .faq {
+        background-color: #e0f0ff; /* Light blue */
+    }
+    .faq-item {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        cursor: pointer;
+    }
+
+    /* Footer */
+    .footer {
+        background-color: #222;
+        color: white;
+        border-radius: 30px;
+        padding: 40px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Responsive Design for Mobile */
+    @media (max-width: 768px) {
+        .grid-2-col {
+            grid-template-columns: 1fr; /* Stack columns on small screens */
+        }
+        .human {
+            flex-direction: column;
+        }
+    }
+</style>
+</head>
+<body>
+
+    <section class="block hero">
+        <h1>Like Duolingo,<br>but for critical thinking</h1>
+    </section>
+
+    <section class="block intro">
+        <h2>It's a wild world out there.</h2>
+        <p>Information overload, algorithms, and logical fallacies are everywhere.<br>It's time to build better mental habits.</p>
+    </section>
+
+    <div class="grid-2-col">
+        <div class="feature-light">
+            <h2>The antidote to brain rot</h2>
+            <p>Replace mindless scrolling with active learning.</p>
+            <div style="height: 200px; background: #eee; border-radius: 20px; margin-top: 20px;"></div>
+        </div>
+        <div class="feature-purple">
+            <h2>Fundamental skills you'll use every day</h2>
+            <p>Master the tools of critical thinking.</p>
+            <div class="tags">
+                <div class="tag">Data Analysis</div>
+                <div class="tag">Argument Evaluation</div>
+                <div class="tag">Problem Solving</div>
+                <div class="tag">Decision Making</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2-col">
+        <div class="feature-blue">
+            <h2>Interactive non-linear lessons</h2>
+            <p>Learn by doing through chat-based interactions.</p>
+        </div>
+        <div class="feature-green">
+            <h2>Real-life case studies</h2>
+            <p>Apply your skills to real-world scenarios.</p>
+        </div>
+    </div>
+
+    <section class="block human">
+        <div>
+            <h2>Made by humans, for humans</h2>
+            <p>Curated by experts to ensure high-quality learning.</p>
+        </div>
+        <div style="width: 150px; height: 150px; border-radius: 50%; border: 2px solid #e7828f;"></div>
+    </section>
+
+    <section class="block download">
+        <div>
+            <h2>Download Reasonal</h2>
+            <p>Available on the App Store.</p>
+        </div>
+    </section>
+
+    <section class="block faq">
+        <h2>Frequently asked questions</h2>
+        <div class="faq-item"><span>What is Reasonal?</span> <span>+</span></div>
+        <div class="faq-item"><span>Who is this for?</span> <span>+</span></div>
+        <div class="faq-item"><span>Is it free?</span> <span>+</span></div>
+    </section>
+
+    <footer class="footer">
+        <div>© 2026 Reasonal</div>
+        <div>Terms | Privacy | Support</div>
+    </footer>
+
+</body>
+</html>

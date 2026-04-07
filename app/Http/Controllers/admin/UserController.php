@@ -1,62 +1,82 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use App\Models\User;
 use Inertia\Inertia;
+use App\Http\Controllers\Controller;
 
-class UserController
+class UserController extends Controller
 {
     public function index()
     {
         $student = User::where('level', 'student')
-        ->latest()
-        ->get();
+            ->oldest()
+            ->get();
 
-        return Inertia::render('configure/users', [
-            'students' => $students
+        return Inertia::render('admin/student', [
+            'students' => $student
         ]);
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nisn' => 'required|unique:users,nisn',
-            'fullname' => 'required',
-            'password' => 'required|min:6',
-            'class' => 'required',
-        ]);
+        try {
+            $validated = $request->validate([
+                'nisn'      => 'required|unique:users,nisn',
+                'full_name' => 'required',
+                'password'  => 'required|min:6',
+                'class'     => 'required',
+            ]);
 
-        User::create([
-            ...$validated,
-            'level' => 'student',
-        ]);
-        return redirect()->route('admin.configure.users');
+            User::create([
+                'nisn'      => $validated['nisn'],
+                'full_name' => $validated['full_name'],
+                'password'  => bcrypt($validated['password']),
+                'class'     => $validated['class'],
+                'level'     => 'student',
+            ]);
+
+            return redirect('/admin/users')->with('success', 'Akun siswa berhasil dibuat.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal membuat akun: ' . $e->getMessage());
+        }
     }
 
     public function update(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        try {
+            $user = User::findOrFail($id);
 
-        $data = $request->validate([
-            'nisn' => 'required|unique:users,nisn'.$user->id,
-            'name' => 'required',
-            'password' => 'nullable|min:6',
-        ]);
+            if ($request->has('password') && !$request->has('nisn')) {
+                $request->validate(['password' => 'required|min:6']);
+                $user->update(['password' => bcrypt($request->password)]);
+            } else {
+                $data = $request->validate([
+                    'nisn'      => 'required|unique:users,nisn,' . $user->id,
+                    'full_name' => 'required',
+                    'password'  => 'nullable|min:6',
+                ]);
+                if ($request->password) {
+                    $data['password'] = bcrypt($data['password']);
+                } else {
+                    unset($data['password']);
+                }
+                $user->update($data);
+            }
 
-        if (!$request->password) {
-            unset($data['password']);
+            return redirect('/admin/users', 303)->with('success', 'Password berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal memperbarui data: ' . $e->getMessage());
         }
-
-        $user->update($data);
-        return redirect()->route('admin.configure.users');
     }
 
     public function destroy($id)
     {
         $user = User::findOrFail($id);
+        $user->reports()->delete(); // hapus semua laporan milik user ini dulu
         $user->delete();
-        return redirect()->route('admin.configure.users');
+        return redirect('/admin/users', 303);
     }
 }

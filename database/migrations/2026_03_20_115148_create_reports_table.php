@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained('users');
-            $table->foreignId('category_id')->constrained('facility_category');
+            $table->foreignId('category_id')->constrained('categories');
             $table->string('title', 100);
             $table->string('location', 100);
             $table->text('description', 1000);
